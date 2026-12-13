@@ -236,6 +236,93 @@ def scenarios(lab):
             a.call(0x11A20, P)
         yield "roll", [times, fours, s9], a.r8(P + 0x338)
 
+    # Compare the static diagrams with real collision masks, including the
+    # "extra block" pair where adding an obstruction permits a rotation.
+    import json
+    import subprocess
+
+    site = Path(__file__).resolve().parents[1] / "site"
+    examples = json.loads(
+        subprocess.check_output(
+            [
+                "node",
+                "--input-type=module",
+                "-e",
+                "import {examples} from './cases.mjs'; console.log(JSON.stringify(examples))",
+            ],
+            cwd=site,
+        )
+    )
+    for index, example in enumerate(examples):
+        a = lab()
+        kind = {"J": 5, "I": 2}[example["piece"]]
+        a.w16(P + 0x35E, kind)
+        for x, y in example["blocks"]:
+            a.block(4 + x, 9 - y)
+        before = example["from"]
+        after = example["to"]
+        require(a.call(0x35F0, P, 4, 9, before) & 255 == 0, "Start must fit")
+        failed = a.call(0x3A02, P, 4, 9, after) & 255
+
+        def squares(rot):
+            return [
+                [x, y]
+                for y in range(4)
+                for x in range(4)
+                if a.r8(0x363CC + kind * 64 + y * 16 + rot * 4 + x)
+            ]
+
+        yield (
+            "kick",
+            [index],
+            [squares(before), squares(after), None if failed else a.r16(P + 0x364) - 4],
+        )
+
+    for rows in range(20):
+        for capped in [False, True]:
+            a = lab()
+            for y in range(1, rows + 1):
+                for x in range(1, 11):
+                    if x != min(y, 20 - y):
+                        a.block(x, y)
+            if capped and rows:
+                a.block(min(rows, 20 - rows), rows + 1)
+            yield "secret", [rows, capped], a.call(0x81CC, P) & 255
+
+    for t in [0, 12299, 12300, 12301, 18000]:
+        for level in [496, 497, 499]:
+            a = lab(4096, level, effects=silent)
+            a.w32(P + 0x350, t)
+            a.call(0x7658, P, 4)
+            passed = a.r8(P + 0x3A1) == 1
+            require(a.r16(P + 0x38A) == (18 if passed else 0), "Death grade")
+            require(a.r16(P + 0x322) == (level + 4 if passed else 500), "Death cap")
+            yield "deathGate", [t], passed
+
+    for level in [*range(0, 1000, 100), *range(99, 1000, 100)]:
+        a = lab(128, level, effects=silent)
+        a.w8(P + 0x399, 23)
+        for n in range(1, 15):
+            a.w8(P + 0x398, n)
+            a.call(0x7004, P)
+            if a.r8(P + 0x398) == 0:
+                break
+        require(a.r8(P + 0x399) == 0, "TGM+ pattern wrap")
+        yield "garbage", [level], n
+
+    for par in [2700, 3120, 3900, 4500]:
+        for delta in [-1, 0, 1, 299, 300, 301, 599, 600, 601]:
+            a = lab()
+            a.call(0x2190C, P, par + delta, par)
+            yield "sectionMedal", [par + delta, par], a.r8(0x607CD48 + 12 + 4)
+
+    for ticks in [0, 12300, 17939, 17940, 17941, 17999, 18000, 18001]:
+        a = lab(1, 300, effects=silent)
+        a.w16(P + 0x300, 1)
+        a.w32(P + 0x350, ticks)
+        a.call(0x5B80, P)
+        yield "normalBonus", [ticks], a.r32(P + 0x330)
+
 
 if __name__ == "__main__":
     import json

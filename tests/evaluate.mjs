@@ -5,7 +5,25 @@ import { draw, score, roll, rules, grades } from "../site/rules.mjs";
 const { grade, timing, visible } = rules(
   JSON.parse(readFileSync(new URL("../data/facts.json", import.meta.url))),
 );
+import {
+  examples,
+  outlines,
+  secret,
+  deathGate,
+  garbage,
+  sectionMedal,
+  normalBonus,
+} from "../site/cases.mjs";
 const checks = {
+  kick: (i) => {
+    const e = examples[i];
+    return [outlines[e.piece][e.from], outlines[e.piece][e.to], e.shift];
+  },
+  secret,
+  deathGate,
+  garbage,
+  sectionMedal,
+  normalBonus,
   timing: (mode, level) => Object.values(timing(mode, level)),
   score: (opts) => score(opts).gain,
   roll: (...args) => roll(...args).flags,

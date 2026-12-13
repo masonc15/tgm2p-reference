@@ -102,3 +102,48 @@ test("M-Roll requires S9 but allows a slow final section within the relative lim
   fours[8] = 0;
   assert(!roll(times, fours, true).passes);
 });
+
+import {
+  examples,
+  outlines,
+  secret,
+  deathGate,
+  normalBonus,
+  garbage,
+  sectionMedal,
+} from "../site/cases.mjs";
+
+test("the first overlapping cell determines the kick", () => {
+  for (const e of examples) {
+    const hits = (coord, dx) =>
+      e.blocks.some(([x, y]) => coord[0] + dx === x && coord[1] === y);
+    const fits = (r, dx) => !outlines[e.piece][r].some((c) => hits(c, dx));
+    assert(fits(e.from, 0));
+    const first = outlines[e.piece][e.to].find((c) => hits(c, 0));
+    assert.equal(
+      e.shift,
+      !first
+        ? 0
+        : e.piece === "I" || first[0] === 1
+          ? null
+          : fits(e.to, 1)
+            ? 1
+            : fits(e.to, -1)
+              ? -1
+              : null,
+    );
+  }
+});
+
+test("section clock and field boundaries", () => {
+  assert(deathGate(12300));
+  assert(!deathGate(12301));
+  assert.equal(normalBonus(17999), 1253);
+  assert.equal(normalBonus(18000), 0);
+  assert.equal(sectionMedal(3000, 3000), 2);
+  assert.equal(sectionMedal(3600, 3000), 0);
+  assert.equal(garbage(99), 13);
+  assert.equal(garbage(999), 4);
+  assert.equal(secret(19, false), 18);
+  assert.equal(secret(19, true), 20);
+});
