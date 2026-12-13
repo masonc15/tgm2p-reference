@@ -2135,3 +2135,97 @@ input::placeholder {
     background: #eee;
   }
 }
+
+/* Item selection intervals */
+.pick-header {
+  display: grid;
+  grid-template-columns: minmax(135px, 1fr) 2fr;
+  align-items: center;
+  gap: clamp(16px, 4vw, 55px);
+}
+.pick-header input {
+  width: 100%;
+  display: block;
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font: 500 16px var(--mono);
+  min-height: 42px;
+}
+.pick-header strong {
+  font-size: clamp(20px, 2.2vw, 29px);
+}
+.items table {
+  margin-top: 16px;
+}
+.items :is(td, th) {
+  padding: 6px 9px;
+}
+.items label:not(.form-label) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  cursor: pointer;
+}
+.items :is(th, td):first-child {
+  width: 10%;
+  text-align: center;
+}
+.items :is(th, td):nth-child(n + 3) {
+  text-align: right;
+}
+.items th span {
+  display: inline-block;
+  width: 24px;
+  color: var(--muted);
+  font: 500 13px var(--mono);
+}
+.items th a {
+  text-decoration: none;
+}
+.items th a svg {
+  display: inline;
+  vertical-align: middle;
+}
+.items .interval {
+  white-space: nowrap;
+}
+.items tr:has(input:not(:checked)) a {
+  color: var(--muted);
+}
+@media (max-width: 560px) {
+  .items :is(td, th) {
+    font-size: 14px;
+    padding: 4px;
+  }
+  .items th span {
+    width: 17px;
+    font-size: 11px;
+  }
+  .items th a svg {
+    display: none;
+  }
+  .items table {
+    margin-inline: -6px;
+    width: calc(100% + 12px);
+  }
+  .items .interval {
+    font-size: 13px;
+  }
+  .items .pick-header {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .items :is(td, th) {
+    font-size: 12px;
+    padding: 3px;
+  }
+  .items .interval {
+    font-size: 11px;
+  }
+}

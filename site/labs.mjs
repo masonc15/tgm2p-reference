@@ -559,7 +559,9 @@ function qualification({ root, params, save }) {
   update(false);
 }
 
+import { itemDraw } from "./items.mjs";
 export const labs = {
+  items: itemDraw,
   speed,
   score: scoring,
   grades: grading,

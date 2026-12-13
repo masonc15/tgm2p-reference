@@ -2,9 +2,11 @@
 import { readFileSync } from "node:fs";
 import { strict as assert } from "node:assert";
 import { draw, score, roll, rules, grades } from "../site/rules.mjs";
-const { grade, timing, visible } = rules(
-  JSON.parse(readFileSync(new URL("../data/facts.json", import.meta.url))),
+import { selection } from "../site/items.mjs";
+const facts = JSON.parse(
+  readFileSync(new URL("../data/facts.json", import.meta.url)),
 );
+const { grade, timing, visible } = rules(facts);
 import {
   examples,
   outlines,
@@ -15,6 +17,7 @@ import {
   normalBonus,
 } from "../site/cases.mjs";
 const checks = {
+  item: (mask, pick) => selection(facts.items, mask, pick),
   kick: (i) => {
     const e = examples[i];
     return [outlines[e.piece][e.from], outlines[e.piece][e.to], e.shift];

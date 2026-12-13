@@ -575,6 +575,61 @@ ${table(
   );
 
   topic(
+    "items",
+    "Item draws",
+    "Which item does a number select? Trace all 19 choices and see how the ranges change as the game removes items.",
+    "item block effects items laser block x ray hard block mirror block free fall del even dark block shot gun 180 field roll roll exchange trans form death block nega field color block special item mode bag weights probability d_38fcc",
+    ["multiplayer", "randomizer", "field"],
+    [
+      section(
+        "weights",
+        "How the draw works",
+        `<p>The ordinary item routine copies 19 weights, zeros the unavailable ones and sums what’s left. It combines a random value with the frame counter, takes the remainder against that sum and adds one. The first running total that reaches the pick wins.</p>
+<p>The full table contains <strong>1,970 slots</strong>. Death Block occupies 1–50 and Nega Field takes only 51. Each weight is a count of slots. The random input and frame counter can affect the actual frequency in play. The demo has a special path that can bypass this calculation.</p>
+<p>The picker marks a preview and clears the corresponding bit in the remaining set. In Item mode the game can refill all 19 bits once the set empties. The table above illustrates a single ordinary draw, with at least one item available.</p>
+<p>${compare("Items", "Community item names and effects")}</p>`,
+        [
+          "item_8164:23-69",
+          "f_2bc64:183-198",
+          "field_51f4:403-425",
+          "field_51f4:479-488",
+        ],
+        "weights item bag chances d_38fcc",
+      ),
+      section(
+        "normal",
+        "Normal’s two guaranteed items",
+        `<p>The first two milestones take a separate path. Once the level reaches 100, the preview gets Free Fall (ID 15). The next milestone at 200 selects Del Even (ID 8). The program checks whether the level has reached the threshold, so jumping over 100 with a multi-line clear still works.</p>
+<p>Free Fall fills holes column by column, taking the next occupied cell above each gap. Del Even finds the top occupied row and steps down two rows at a time. Which rows it touches depends on the height of the stack.</p>`,
+        ["field_51f4:409-426", "item_1c708:144-172", "item_1ba20:89-130"],
+        "normal items free fall delete even level 100 level 200",
+      ),
+      section(
+        "trigger",
+        "When does an item activate?",
+        `<p>The item counter advances with spawns, up to 20, while the effect byte is clear. An incoming item piece resets it. On lock, the game stamps flag <code>0x2000</code> and the effect ID into the cells.</p>
+<p>When a line containing one of those cells clears, the scan records the task ID and its position. The clear handler zeroes the ordinary points for an item task. After collapse, the game allocates an effect and uses the one-based ID to choose its handler. That’s where the links in the table come from.</p>`,
+        [
+          "field_51f4:450-458",
+          "piece_44d4:75-89",
+          "field_51f4:80-112",
+          "field_51f4:204-224",
+          "field_51f4:383-391",
+          "playfield_1913c:55-71",
+        ],
+        "activate powerup item task d_3b460",
+      ),
+      section(
+        "hard",
+        "Why a Hard Block can survive a completed row",
+        `<p>When the scan sees bit <code>0x400</code>, it removes that row from the collapse mask. The hard cell loses its special bits while ordinary neighbors disappear. The scoring path already saw the full row before the mask changed.</p>`,
+        ["item_1e480:32-67", "field_51f4:88-109", "field_51f4:193-220"],
+        "hard block two hits",
+      ),
+    ],
+  );
+
+  topic(
     "multiplayer",
     "Versus & Doubles",
     "Versus sends rows between two fields. Doubles shares a wider field and a random number stream.",
@@ -818,7 +873,7 @@ ${table(
         "checks",
         "How the examples were checked",
         `<p>The source audit checks the linked image, both program ROMs, the matching report, symbol locations and lookup tables. A second test runs the original SH-2 routines in the decomp project’s instruction interpreter and compares their results with the same JavaScript functions used here.</p>
-<p>There are 6,830 comparisons, including every selectable level in the speed chart, all six rotation diagrams, boundary times, synthetic clears and seed traces. Some cases construct states that may be unusual or unreachable in normal play. The tests skip certain sound and visual calls. They do not simulate a full credit or measure input latency on a cabinet. A separate MAME test checks the Free Play code from the title screen through the first active piece.</p>
+<p>There are 9,000 comparisons, including every selectable level in the speed chart, all six rotation diagrams, boundary times, synthetic clears, item draws and seed traces. Some cases construct states that may be unusual or unreachable in normal play. The tests skip certain sound and visual calls. They do not simulate a full credit or measure input latency on a cabinet. A separate MAME test checks the Free Play code from the title screen through the first active piece.</p>
 <p>${out(repo + "#verification", "Reproduce the checks")} · ${out(repo + "/issues", "Report a discrepancy")}</p>`,
       ),
       section(

@@ -182,6 +182,7 @@ function setup(topics, rows, facts) {
       cleanup = lab({
         root: q("#lab"),
         topics,
+        facts,
         rows,
         rules: computed,
         params,

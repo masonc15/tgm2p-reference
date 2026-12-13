@@ -175,6 +175,11 @@ def measurements(image):
         "factors": factors,
         "gradeEnds": at(0x3AF9F, "17B"),
         "sections": at(0x38F58, "10H"),
+        # Pair each selection weight with the ROM offset of its handler.
+        "items": [
+            [weight, target - 0x6000000 + 0x780]
+            for weight, target in zip(at(0x38FCC, "19B"), at(0x3B460, "19I"))
+        ],
         "medals": {
             name: at(offset, fmt)
             for name, offset, fmt in [

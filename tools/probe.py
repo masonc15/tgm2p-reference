@@ -215,6 +215,34 @@ def scenarios(lab):
                 a.w8(P + 0x343, c)
                 a.call(0x117A8, P, lines)
                 yield "grade", [g, pts, level, lines, c], [a.r8(S), a.r8(S + 1)]
+    # With the idle count at zero, f_2beca returns zero. The frame word
+    # selects each cumulative slot in turn without stubbing the draw routine.
+    full = (1 << 19) - 1
+    for n in range(1970 + 200):
+        mask = full if n < 1970 else rand.randrange(1, full + 1)
+        a = lab(8)
+        total = sum(a.r8(0x38FCC + i) for i in range(19) if mask & (1 << i))
+        pick = n + 1 if n < 1970 else rand.randrange(1, total + 1)
+        a.w32(P + 0x370, mask)
+        a.w32(0x6060008, pick - 1)
+        a.call(0x7FA0, P)
+        require(a.r16(P + 0x360) & 0x2000, "Item mark")
+        yield "item", [mask, pick], [a.r8(P + 0x380), a.r32(P + 0x370)]
+    for level, stage, kind in [
+        (99, 0, 0),
+        (100, 0, 15),
+        (101, 0, 15),
+        (199, 1, 0),
+        (200, 1, 8),
+        (201, 1, 8),
+    ]:
+        a = lab(1, level)
+        a.w32(P + 0x370, full)
+        a.w32(P + 0x374, full)
+        a.w8(P + 0x346, stage)
+        a.call(0x60E8, P)
+        require(a.r8(P + 0x380) == kind, "Normal item")
+        require(a.r8(P + 0x346) == stage + (kind != 0), "Normal milestone")
     for step in range(120):
         a = lab()
         times = [3000] * 10

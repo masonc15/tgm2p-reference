@@ -147,3 +147,26 @@ test("section clock and field boundaries", () => {
   assert.equal(secret(19, false), 18);
   assert.equal(secret(19, true), 20);
 });
+
+import { effects, intervals, selection, fullMask } from "../site/items.mjs";
+
+test("the 19 weighted item intervals dispatch to matched code", () => {
+  const { items } = JSON.parse(
+    readFileSync(new URL("../data/facts.json", import.meta.url)),
+  );
+  const rows = JSON.parse(
+    readFileSync(new URL("../data/functions.json", import.meta.url)),
+  );
+  assert.equal(effects.length, 19);
+  assert.equal(items.length, effects.length);
+  assert.equal(intervals(items, fullMask).total, 1970);
+  for (const [i, [weight, rom]] of items.entries()) {
+    assert(rows.some((row) => row[0] === rom));
+    const mask = 1 << i;
+    assert.deepEqual(selection(items, mask, weight), [i + 1, 0]);
+  }
+  assert.equal(selection(items, fullMask, 51)[0], 2);
+  assert.equal(selection(items, fullMask - 1, 51)[0], 3);
+  assert.equal(items[14][1], 0x1c708);
+  assert.equal(items[7][1], 0x1ba20);
+});

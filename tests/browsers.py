@@ -228,6 +228,15 @@ def check(browser, base, width, height, shots):
     q("[name=level]").fill("900")
     expect(q(".outcome strong")).to_have_text("Row due")
 
+    goto("items")
+    expect(q("#effect strong")).to_have_text("Nega Field")
+    expect(q(".items tbody a")).to_have_count(19)
+    click('.items input[value="0"]')
+    expect(q("#effect strong")).to_have_text("Color Block")
+    restored("#effect")
+    click("#refill")
+    expect(q("#effect strong")).to_have_text("Nega Field")
+
     goto("functions")
     click(".pages:first-child [data-dir='1']")
     expect(q(".pages").first).to_contain_text("41–80")
