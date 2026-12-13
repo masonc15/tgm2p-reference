@@ -11,7 +11,18 @@ test("every displayed time through 15 minutes is reversible", () => {
   assert.equal(clock(12300), "3:25.00");
   assert.equal(parseClock("1:05:00"), 3900);
   assert.equal(parseClock("52.5"), 3150);
-  for (const invalid of ["-1", "3:60", "2:03.99", "0.02", "5.001", "abc", ""])
+  assert.equal(parseClock("100"), 6000);
+  assert.equal(parseClock("599.98"), 35999);
+  for (const invalid of [
+    "1:005",
+    "-1",
+    "3:60",
+    "2:03.99",
+    "0.02",
+    "5.001",
+    "abc",
+    "",
+  ])
     assert.equal(parseClock(invalid), null);
 });
 

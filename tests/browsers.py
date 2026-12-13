@@ -197,6 +197,12 @@ def check(browser, base, width, height, shots):
 
     goto("roll")
     expect(q("#roll-result")).to_contain_text("M-Roll qualified")
+    q("[name=t5]").fill("100")
+    expect(q("#roll-result")).to_contain_text("Missed M-Roll")
+    click(".roll-tools [value=ticks]")
+    expect(q("[name=t5]")).to_have_value("6000")
+    click(".roll-tools [value=seconds]")
+    expect(q("[name=t5]")).to_have_value("1:40.00")
     q("[name=t5]").fill("52.01")
     expect(q("#roll-result")).to_contain_text("1 tick over")
     q("[name=t5]").fill("52.02")

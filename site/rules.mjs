@@ -20,8 +20,8 @@ export function clock(ticks) {
 
 // Accept a displayed time only when the display can actually read that value.
 export function parseClock(value) {
-  const m = /^(?:(\d{1,2}):)?(\d{1,2})(?:[.:](\d{1,2}))?$/.exec(value.trim());
-  if (!m || (+m[2] >= 60 && m[1])) return null;
+  const m = /^(?:(\d{1,2}):)?(\d{1,3})(?:[.:](\d{1,2}))?$/.exec(value.trim());
+  if (!m || (m[1] && (m[2].length > 2 || +m[2] >= 60))) return null;
   const cs = +(m[3] ?? "").padEnd(2, "0");
   const frames = Math.ceil((cs * 60) / 100);
   return Math.floor((frames * 100) / 60) === cs
