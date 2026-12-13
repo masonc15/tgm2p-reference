@@ -31,8 +31,14 @@ def laboratory(base):
             self.w8(P + 0x338, 48)
             self.w8(P + 0x348, 30)
             self.w32(P, GRID)
-            self.w8(P + 0xDE, 23)
-            self.w8(P + 0xDF, 12)
+            self.w8(P + 0xDE, 22)
+            self.w8(P + 0xDF, 16 if mode == 4 else 12)
+            # Match the floor, side walls and dimensions set by f_1340.
+            for x in range(self.r8(P + 0xDF)):
+                self.block(x, 0)
+            for y in range(1, 22):
+                self.block(0, y)
+                self.block(self.r8(P + 0xDF) - 1, y)
             self.w16(P + 0x35E, 2)
             self.w16(P + 0x360, 2)
             self.w16(P + 0x364, 4)
@@ -91,7 +97,7 @@ def laboratory(base):
             return self.R[0]
 
         def block(self, x, y, v=1):
-            self.w16(GRID + 6 * (y * 12 + x), v)
+            self.w16(GRID + 6 * (y * self.r8(P + 0xDF) + x), v)
 
     return Lab
 
