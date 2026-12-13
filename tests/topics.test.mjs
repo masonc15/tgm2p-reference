@@ -47,6 +47,8 @@ test("all articles, subheads, examples and related topics resolve", () => {
 test("rank useful mechanic, acronym and symbol results", () => {
   for (const [q, id] of Object.entries({
     IRS: "rotation/irs",
+    "free play": "debug",
+    "debug code": "debug",
     DAS: "movement/das",
     ARE: "speed/counters",
     "TA Death": "clock",

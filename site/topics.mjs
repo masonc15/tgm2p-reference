@@ -678,11 +678,73 @@ ${table(
     ],
   );
 
+  topic(
+    "debug",
+    "Free Play code",
+    "A 16-press sequence on the title screen unlocks debug controls. In Master, one shortcut jumps straight to level 899.",
+    "freeplay free play debug cheat codes title screen secret commands 899 level skip start buttons coin mode test menu maintenance",
+    ["field", "roll", "findings"],
+    [
+      section(
+        "sequence",
+        "The two-player sequence",
+        `<p>Set <strong>Coin Mode</strong> to <strong>Free Play</strong> in Game Setting. At the title screen, tap these buttons in order. The numbers match MAME’s Button 1, Button 2 and Button 3. Release each button before pressing it again.</p>
+    ${table(
+      ["Presses", "Player", "Buttons"],
+      [
+        ["1–4", "P1", "3  ·  3  ·  1  ·  3"],
+        ["5–8", "P2", "1  ·  1  ·  3  ·  1"],
+        ["9–10", "P1", "2  ·  2"],
+        ["11–13", "P2", "2  ·  2  ·  3"],
+        ["14–15", "P1", "1  ·  3"],
+        ["16", "P2", "3"],
+      ],
+    )}
+    <p>The title loop checks newly pressed bits. An incorrect press resets the index. Idle frames leave it alone. A completed sequence sets <code>g_607cf0c</code> to 1 and requests sound 36.</p>
+    <p>${out(driver.replace("L899-L903", "L630-L645"), "MAME player and button assignments")}</p>`,
+        [
+          "rank_tail_149b4:540-558",
+          "code_23828:13-39",
+          "input_2d2bc:80-87",
+          "settings_reset_9c0c:777-785",
+          "settings_reset_9c0c:924-932",
+          "settings_reset_9c0c:958-964",
+        ],
+        "cheat code button sequence title 16 debug d_3b5d8",
+      ),
+      section(
+        "controls",
+        "What Start does during play",
+        `<p>With the code active, hold one direction and press Start while a piece is active. These are the results from the first piece of Master.</p>
+    ${table(
+      ["Hold", "Effect"],
+      [
+        ["Up", "Level 899, section index 8, roll flags 0x75"],
+        ["Left", "Level 899, section index 8, roll flags 0x33"],
+        ["Right", "Add 100 to the current level"],
+        ["Down", "Set the ¼G gravity override bit"],
+      ],
+    )}
+    <p>Left merges bits into the existing flags. Up replaces them. Both set a 3,600-tick reference and alter the internal grade. The Start press also toggles a separate field flag. These are debug states. Jumping to 899 doesn’t prove a run met the ordinary ${link("roll", "M-Roll conditions")}.</p>`,
+        ["f_2f68:696-726", "field_81cc:62-70", "piece_44d4:45-51"],
+        "debug shortcut start skip 899 100 level gravity",
+      ),
+      section(
+        "replay",
+        "How this was confirmed",
+        `<p>The ${out(repo + "/blob/main/tests/title.lua", "MAME test")} uses the game’s service menu to select Free Play, then enters the sequence with normal control inputs. It reads back the index, debug flag and player state. It never writes emulator memory.</p>
+    <p>With stock coin settings, the index stayed at zero. With Free Play and the last button changed, it reached 15 and reset. The correct code enabled all four shortcuts on separate runs in MAME 0.289. Physical cabinet behavior hasn’t been tested here.</p>`,
+        ["settings_reset_9c0c:839-862", "code_23828:18-38"],
+        "mame service mode setup test input free play",
+      ),
+    ],
+  );
+
   group = "Reference";
   topic(
     "findings",
     "Code vs. guides",
-    "Three places where a familiar rule leaves out a detail, plus a guarded branch that looks like a developer shortcut.",
+    "Three places where a familiar rule leaves out a detail that matters for reproducing the arcade result.",
     "discrepancies differences wiki bugs documented undocumented quirks corrections arcade edge cases tetriswiki secrets debug unusual findings",
     ["score", "grades", "randomizer"],
     [
@@ -710,13 +772,6 @@ ${table(
 <p>${link("randomizer", "Trace seed 1")} to see a perfectly usable L discarded midway through the search.</p>`,
         ["field_51f4:461-482", "rand:5-13"],
         "RNG six rolls discarded samples mismatch",
-      ),
-      section(
-        "debug",
-        "A guarded jump to level 899",
-        `<p>Inside the active update, a branch guarded by <code>g_607cf0c</code> can add 100 levels or set up level 899. One path also writes 117, the M-Roll mask. These statements are present in the matching source. The guard matters. A working input sequence on an ordinary cabinet has not been established here.</p>`,
-        ["f_2f68:691-727"],
-        "debug shortcut level skip secret 899 g_607cf0c",
       ),
     ],
   );
@@ -763,7 +818,7 @@ ${table(
         "checks",
         "How the examples were checked",
         `<p>The source audit checks the linked image, both program ROMs, the matching report, symbol locations and lookup tables. A second test runs the original SH-2 routines in the decomp project’s instruction interpreter and compares their results with the same JavaScript functions used here.</p>
-<p>There are 6,830 comparisons, including every selectable level in the speed chart, all six rotation diagrams, boundary times, synthetic clears and seed traces. Some cases construct states that may be unusual or unreachable in normal play. The tests skip certain sound and visual calls. They do not simulate a full credit or measure input latency on a cabinet.</p>
+<p>There are 6,830 comparisons, including every selectable level in the speed chart, all six rotation diagrams, boundary times, synthetic clears and seed traces. Some cases construct states that may be unusual or unreachable in normal play. The tests skip certain sound and visual calls. They do not simulate a full credit or measure input latency on a cabinet. A separate MAME test checks the Free Play code from the title screen through the first active piece.</p>
 <p>${out(repo + "#verification", "Reproduce the checks")} · ${out(repo + "/issues", "Report a discrepancy")}</p>`,
       ),
       section(

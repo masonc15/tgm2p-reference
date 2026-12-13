@@ -5,3 +5,4 @@
 - Search the PLUS mechanics, arcade routines and SH-2 addresses in one place.
 - Explore speed curves, rotation cases, seed traces, scores and grades. Check a set of Master splits against the M-Roll requirements.
 - Share a calculator setup by link. Follow source citations to the exact lines at the verified decompilation revision.
+- Document the title-screen Free Play sequence and all four Start shortcuts with a reproducible MAME input test.

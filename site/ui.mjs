@@ -8,6 +8,8 @@ export const escape = (s) =>
     .replaceAll("'", "&#39;");
 
 const paths = {
+  debug:
+    "M14 17a7 7 0 1 0-7-7c0 .6.07 1.2.2 1.8L2 17v5h5v-3h3l2.1-2.2a7 7 0 0 0 1.9.2ZM16 7v2",
   speed: "M3 18h4v-5h5V8h5V4h4M3 21h18",
   movement: "M12 3v18m-4-4 4 4 4-4M3 10h18M6 7l-3 3 3 3M18 7l3 3-3 3",
   rotation: "M3 11a9 9 0 1 1 3 7M3 4v7h7M10 9h6v6h-6z",
