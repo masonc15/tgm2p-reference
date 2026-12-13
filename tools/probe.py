@@ -270,7 +270,7 @@ def scenarios(lab):
         require(a.call(0x35F0, P, 4, 9, before) & 255 == 0, "Start must fit")
         failed = a.call(0x3A02, P, 4, 9, after) & 255
 
-        def squares(rot):
+        def squares(rot, a=a, kind=kind):
             return [
                 [x, y]
                 for y in range(4)
