@@ -55,7 +55,7 @@ export const normalize = (s) =>
     .toLowerCase()
     .replace(/<[^>]+>/g, " ")
     .replaceAll("&amp;", " ")
-    .replace(/m[\s-]?roll/g, "mroll")
+    .replace(/\bm[\s-]?roll/g, "mroll")
     .replace(/t[. ]*a[. ]*death/g, "death")
     .replace(/tgm\+/g, "tgmplus")
     .replace(/tgm2\+/g, "tap")
@@ -67,8 +67,38 @@ export const textOnly = (html) =>
     .replaceAll("&amp;", "&")
     .replace(/\s+/g, " ")
     .trim();
-export const overlap = ([, , , file, line], ref) =>
-  ref.file === file && ref.start <= line && line <= ref.end;
+export function references(rows, ref) {
+  const same = rows
+    .filter((row) => row[3] === ref.file && row[4] <= ref.end)
+    .sort((a, b) => a[4] - b[4]);
+  return same.filter((row, i) => !same[i + 1] || same[i + 1][4] > ref.start);
+}
+const includes = (text, term) =>
+  term.length <= 3
+    ? (" " + text + " ").includes(" " + term + " ")
+    : text.includes(term);
+const shortcuts = {
+  irs: "rotation/irs",
+  das: "movement/das",
+  are: "speed/counters",
+  rng: "randomizer",
+  tgmplus: "garbage",
+  gm: "roll",
+  st: "medals/st",
+  re: "medals/re",
+  ro: "medals/ro",
+  ac: "medals/table",
+  co: "medals/table",
+  sk: "medals/table",
+  s9: "grades/display",
+  tap: "about",
+  vs: "multiplayer/versus",
+  ars: "rotation",
+  bravo: "score/bravo",
+  "20g": "speed",
+  "1g": "speed/gravity",
+};
+
 export function createIndex(topics, rows) {
   const pages = [];
   for (const topic of topics) {
@@ -77,8 +107,8 @@ export function createIndex(topics, rows) {
     );
     for (const part of [null, ...topic.parts]) {
       const refs = part?.refs ?? [];
-      const names = rows
-        .filter((row) => refs.some((r) => overlap(row, r)))
+      const names = refs
+        .flatMap((ref) => references(rows, ref))
         .map((r) => r[2]);
       const body = textOnly(part?.text ?? topic.summary);
       const label = part?.title ?? topic.title;
@@ -106,10 +136,15 @@ export function createIndex(topics, rows) {
     const hits = [];
     for (const page of pages) {
       const [title, aliases, body, file] = page.fields;
-      let score = title === clean ? 150 : title.includes(clean) ? 50 : 0;
+      let score = title === clean ? 150 : includes(title, clean) ? 50 : 0;
+      if (shortcuts[clean] === page.id) score += 100;
       let matched = 0;
       for (const t of tokens) {
-        const k = page.fields.findIndex((str) => str.includes(t));
+        const k = page.fields.findIndex((str) => includes(str, t));
+        if (k < 0 && shortcuts[clean] === page.id) {
+          matched++;
+          continue;
+        }
         if (k < 0) continue;
         matched++;
         score += [22, 16, 9, 6, 3][k];
@@ -133,7 +168,7 @@ export function createIndex(topics, rows) {
       pages: hits.filter(
         (h) =>
           !h.id.includes("/") ||
-          tokens.some((t) => h.fields.slice(0, 4).some((s) => s.includes(t))),
+          tokens.some((t) => h.fields.slice(0, 4).some((s) => includes(s, t))),
       ),
       rows: functions(rows, query),
     };
