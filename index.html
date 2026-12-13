@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0c1118" />
+    <meta
+      name="description"
+      content="Search the mechanics of TGM2+ by rule, C function or ROM address. Explore speed curves, score a clear, check a Master run and inspect the matching arcade source."
+    />
+    <meta property="og:title" content="TGM2+ Technical Reference" />
+    <meta
+      property="og:description"
+      content="A searchable guide to the code behind the PLUS arcade game."
+    />
+    <meta property="og:type" content="website" />
+    <title>TGM2+ Technical Reference</title>
+    <link rel="icon" href="./site/mark.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      as="font"
+      href="./site/fonts/sofia-sans.woff2"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      href="./site/fonts/ibm-plex-mono.woff2"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./site/style.css" />
+    <script type="module" src="./site/app.mjs"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to article</a>
+    <header class="bar">
+      <div class="bar-inner">
+        <button
+          type="button"
+          id="menu"
+          aria-label="Browse topics"
+          aria-haspopup="dialog"
+        ></button>
+        <a
+          class="brand"
+          href="#speed"
+          aria-label="TGM2+ Reference home"
+        >
+          <img src="./site/mark.svg" width="32" height="32" alt="" />
+          <strong>TGM2<span>+</span></strong
+          ><span class="brand-sub">Reference</span>
+        </a>
+        <button
+          type="button"
+          class="search-button"
+          aria-label="Search mechanics, functions, addresses…"
+          aria-haspopup="dialog"
+        >
+          <span class="placeholder"
+            >Search mechanics, functions, addresses…</span
+          ><kbd>/</kbd>
+        </button>
+        <a
+          id="github"
+          href="https://github.com/masonc15/tgm2p-decomp"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="View decomp on GitHub"
+          >View decomp</a
+        >
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="left-rail"></aside>
+      <main id="content" tabindex="-1">
+        <h1>TGM2+ Technical Reference</h1>
+        <noscript
+          >Enable JavaScript to use the interactive reference.
+          <a href="https://github.com/masonc15/tgm2p-decomp"
+            >Browse the public C source.</a
+          ></noscript
+        >
+      </main>
+      <aside class="right-rail"></aside>
+    </div>
+    <dialog id="drawer" aria-label="Browse topics"></dialog>
+    <dialog id="finder" aria-label="Search the reference">
+      <div class="finder-top">
+        <input
+          type="search"
+          id="query"
+          placeholder="Search mechanics, functions, addresses…"
+          aria-label="Search by topic, function or address"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          autofocus
+        />
+        <button id="dismiss" type="button" aria-label="Close search"></button>
+      </div>
+      <div id="search-status" class="sr" role="status"></div>
+      <div id="results"></div>
+      <div class="finder-foot">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> Browse</span
+        ><span><kbd>↵</kbd> Open</span><span><kbd>Esc</kbd> Close</span>
+      </div>
+    </dialog>
+    <div id="notice" role="status"></div>
+  </body>
+</html>
