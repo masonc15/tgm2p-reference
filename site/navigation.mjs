@@ -9,6 +9,8 @@ import {
   references,
 } from "./indexer.mjs";
 
+import { levelResult } from "./speed.mjs";
+
 function codeResult(row) {
   const [offset, size, name, file, line] = row;
   return `<a class="result" href="${source(file, line)}" ${ext}>
@@ -16,7 +18,7 @@ function codeResult(row) {
 }
 const docResult = (id, title, sub) =>
   `<a class="result" href="#${id}">${icon(id.split("?")[0].split("/")[0])}<div><strong>${title}</strong><span>${escape(sub)}</span></div>${icon("right", 16)}</a>`;
-export function finder(topics, rows) {
+export function finder(topics, rows, timing) {
   const dialog = q("#finder"),
     input = q("#query"),
     output = q("#results");
@@ -46,10 +48,15 @@ export function finder(topics, rows) {
             return docResult(k, t.title, t.group);
           })
           .join("") +
-        `<p class="hint">Try “lock delay”, “IRS”, “f_3a02” or “0x06003508”.</p>`;
+        `<p class="hint">Try “Death 301”, “IRS”, “f_3a02” or “0x06003508”.</p>`;
       q("#search-status").textContent = "Quick links";
     } else {
       const { pages, rows: codes } = search(query);
+      const level = levelResult(query, timing);
+      const speed = level
+        ? `<h3>Speed & timing</h3>` +
+          docResult(level.id, level.title, level.body)
+        : "";
       const technical =
         /^(?:[fFdD]_|\$|0x|rom|ram|0600)|\.c$/i.test(query) ||
         (codes.length === 1 && address(query) !== null);
@@ -75,10 +82,10 @@ export function finder(topics, rows) {
           )
         : "";
       output.innerHTML =
-        (technical ? code + hits : hits + code) ||
+        speed + (technical ? code + hits : hits + code) ||
         `<div class="no-results"><strong>No results for “${escape(query)}”</strong><p>Try another term or search by a function name or hex address.</p><a href="#functions">Browse all functions</a></div>`;
       q("#search-status").textContent =
-        `${pages.length} topic results and ${codes.length} functions`;
+        `${pages.length + Number(!!level)} topic results and ${codes.length} functions`;
     }
     output.scrollTop = 0;
   }

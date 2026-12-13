@@ -106,8 +106,8 @@ function setup(topics, rows, facts) {
     e.preventDefault();
     main.focus();
   };
-  finder(topics, rows);
   const computed = rules(facts);
+  finder(topics, rows, computed.timing);
   function route(initial = false) {
     const raw = location.hash.slice(1);
     const [path, query] = raw.split("?");

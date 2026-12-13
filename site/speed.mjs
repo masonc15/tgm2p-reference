@@ -10,6 +10,7 @@ import {
   readInt,
 } from "./ui.mjs";
 import { table } from "./topics.mjs";
+import { normalize } from "./indexer.mjs";
 export const modes = [
   ["master", "Master"],
   ["death", "T.A. Death"],
@@ -25,6 +26,25 @@ const asG = (n) =>
   n >= 256 ? gravity(n) + "G" : (n / 256).toFixed(4).replace(/0+$/, "") + "G";
 const modeName = (m) => modes.find(([k]) => k === m)[1];
 const same = (a, b) => Object.keys(a).every((k) => a[k] === b[k]);
+
+// Bare levels default to Master. Explicit hex offsets stay in source search.
+export function levelResult(query, timing) {
+  if (/[$#-]/.test(query)) return null;
+  const match = normalize(query).match(
+    /^(?:(master|death|normal|plus|tgmplus|doubles)\s*)?(?:(?:level|lvl|lv)\s*)?(\d{1,3})$/,
+  );
+  if (!match) return null;
+  const mode = match[1] === "tgmplus" ? "plus" : match[1] || "master";
+  const level = Number(match[2]);
+  if (level > maxLevel(mode)) return null;
+  const { gravity, lock, entry, das } = timing(mode, level);
+  return {
+    id: "speed?mode=" + mode + "&level=" + level,
+    title: modeName(mode) + " · Level " + padded(level),
+    body:
+      label(gravity) + " · Lock " + lock + " · ARE " + entry + " · DAS " + das,
+  };
+}
 
 export function boundaries(timing, mode) {
   const result = [];

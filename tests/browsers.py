@@ -84,7 +84,7 @@ def check(browser, base, width, height, shots):
     topics = q(".left-rail [data-topic]").evaluate_all(
         "(nodes)=>nodes.map(a=>a.dataset.topic)"
     )
-    assert len(topics) >= 17
+    assert len(topics) >= 19
     citations = set()
     for topic in topics:
         goto(topic)
@@ -261,6 +261,17 @@ def check(browser, base, width, height, shots):
         q("[name=filter]").blur()
         page.keyboard.press("/")
     expect(q("#query")).to_be_focused()
+    q("#query").fill("500")
+    expect(q("#results a").first).to_contain_text("Master · Level 500")
+    q("#query").fill("Death 301")
+    expect(q("#results a").first).to_contain_text("T.A. Death · Level 301")
+    if mobile:
+        click("#results a:first-of-type")
+    else:
+        page.keyboard.press("Enter")
+    expect(q("#level")).to_have_value("301")
+    expect(q(".mode-tabs [value=death]")).to_have_attribute("aria-pressed", "true")
+    click(".search-button")
     q("#query").fill("06003508")
     expect(q("#results a").first).to_contain_text("f_3c88")
     q("#query").fill("<a href='bad'>nosuchmechanic</a>")

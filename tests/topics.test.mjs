@@ -4,6 +4,9 @@ import { readFileSync } from "node:fs";
 import { articles } from "../site/topics.mjs";
 import { createIndex, references, source, revision } from "../site/indexer.mjs";
 
+import { levelResult } from "../site/speed.mjs";
+import { rules } from "../site/rules.mjs";
+
 const load = (name) =>
   JSON.parse(
     readFileSync(new URL("../data/" + name + ".json", import.meta.url)),
@@ -85,4 +88,34 @@ test("rank useful mechanic, acronym and symbol results", () => {
   }
   assert(!search("irs").pages.some((r) => r.id === "randomizer/first"));
   assert.deepEqual(search("nosuchmechanic"), { pages: [], rows: [] });
+});
+
+test("open the exact speed settings for a level query", () => {
+  const { timing } = rules(load("facts"));
+  for (const [input, mode, level] of [
+    ["500", "master", 500],
+    ["level 0", "master", 0],
+    ["master 999", "master", 999],
+    ["T.A. Death lvl 301", "death", 301],
+    ["TGM+ 600", "plus", 600],
+    ["Doubles 299", "doubles", 299],
+    ["normal lv99", "normal", 99],
+  ]) {
+    const result = levelResult(input, timing);
+    assert.equal(result.id, "speed?mode=" + mode + "&level=" + level);
+    assert(result.body.includes("Lock " + timing(mode, level).lock));
+  }
+  for (const input of [
+    "$500",
+    "0x500",
+    "06003508",
+    "ROM 500",
+    "normal 300",
+    "doubles 300",
+    "-5",
+    "1000",
+    "20g",
+    "level 99 stop",
+  ])
+    assert.equal(levelResult(input, timing), null, input);
 });
