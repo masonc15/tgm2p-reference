@@ -1,0 +1,12 @@
+AGENTS*.md
+CLAUDE*.md
+.venv/
+.*/AGENTS*.md
+__pycache__/
+node_modules/
+.DS_Store
+*.bin
+*.u[0-9]*
+*.zip
+.cache/
+test-results/
