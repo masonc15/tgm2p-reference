@@ -34,7 +34,7 @@
       crossorigin
     />
     <link rel="stylesheet" href="./site/style.css" />
-    <script type="module" src="./site/app.mjs"></script>
+    <script type="module" src="./site/app.mjs?v=1.0.1"></script>
   </head>
   <body>
     <a class="skip" href="#content">Skip to article</a>
@@ -43,6 +43,7 @@
         <button
           type="button"
           id="menu"
+          disabled
           aria-label="Browse topics"
           aria-haspopup="dialog"
         ></button>
@@ -58,6 +59,7 @@
         <button
           type="button"
           class="search-button"
+          disabled
           aria-label="Search mechanics, functions, addresses…"
           aria-haspopup="dialog"
         >
@@ -77,7 +79,7 @@
     </header>
     <div class="layout">
       <aside class="left-rail"></aside>
-      <main id="content" tabindex="-1">
+      <main id="content" tabindex="-1" aria-busy="true">
         <h1>TGM2+ Technical Reference</h1>
         <noscript
           >Enable JavaScript to use the interactive reference.

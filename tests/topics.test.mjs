@@ -6,6 +6,7 @@ import { createIndex, references, source, revision } from "../site/indexer.mjs";
 
 import { levelResult } from "../site/speed.mjs";
 import { rules } from "../site/rules.mjs";
+import { version } from "../site/ui.mjs";
 
 const load = (name) =>
   JSON.parse(
@@ -118,4 +119,14 @@ test("open the exact speed settings for a level query", () => {
     "level 99 stop",
   ])
     assert.equal(levelResult(input, timing), null, input);
+});
+
+test("the app and its search module ship at the documented version", () => {
+  const file = (name) =>
+    readFileSync(new URL("../" + name, import.meta.url), "utf8");
+  assert(file("index.html").includes('src="./site/app.mjs?v=' + version + '"'));
+  assert(
+    file("site/app.mjs").includes('from "./navigation.mjs?v=' + version + '"'),
+  );
+  assert(file("CHANGELOG.md").startsWith("# Changelog\n\n## " + version + " "));
 });

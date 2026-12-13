@@ -80,6 +80,26 @@ def check(browser, base, width, height, shots):
         node = q(sel)
         node.tap() if mobile else node.click()
 
+    # Keep the function list in flight during the first tap. A slow download
+    # must not discard the query or steal focus when the article appears.
+    pending = []
+    page.route("**/data/functions.json", pending.append, times=1)
+    with page.expect_request("**/data/functions.json"):
+        page.goto(base, wait_until="domcontentloaded")
+    expect(q("#menu")).to_be_disabled()
+    click(".search-button")
+    expect(q("#query")).to_be_focused()
+    q("#query").fill("0x06003508")
+    expect(q("#results")).to_contain_text("Loading")
+    pending[0].continue_()
+    expect(q("#results a").first).to_contain_text("f_3c88")
+    expect(q("#query")).to_be_focused()
+    expect(q("#query")).to_have_value("0x06003508")
+    expect(q("#menu")).to_be_enabled()
+    click("#dismiss")
+    expect(q("#finder")).not_to_be_visible()
+    page.unroute("**/data/functions.json")
+
     goto("speed")
     topics = q(".left-rail [data-topic]").evaluate_all(
         "(nodes)=>nodes.map(a=>a.dataset.topic)"

@@ -18,11 +18,11 @@ function codeResult(row) {
 }
 const docResult = (id, title, sub) =>
   `<a class="result" href="#${id}">${icon(id.split("?")[0].split("/")[0])}<div><strong>${title}</strong><span>${escape(sub)}</span></div>${icon("right", 16)}</a>`;
-export function finder(topics, rows, timing) {
+export function finder() {
   const dialog = q("#finder"),
     input = q("#query"),
     output = q("#results");
-  const search = createIndex(topics, rows);
+  let search, topics, timing;
   q(".search-button").insertAdjacentHTML("afterbegin", icon("search", 19));
   q(".finder-top").insertAdjacentHTML("afterbegin", icon("search", 21));
   q("#dismiss").innerHTML = icon("close", 20);
@@ -38,7 +38,10 @@ export function finder(topics, rows, timing) {
   function update() {
     const query = input.value.trim();
     active = -1;
-    if (!query) {
+    if (!search) {
+      output.innerHTML = '<p class="hint">Loading the reference…</p>';
+      q("#search-status").textContent = "Loading the reference";
+    } else if (!query) {
       const picks = ["roll", "rotation", "randomizer", "score", "functions"];
       output.innerHTML =
         `<h3>Quick links</h3>` +
@@ -90,7 +93,7 @@ export function finder(topics, rows, timing) {
     output.scrollTop = 0;
   }
   function open() {
-    if (dialog.open) return;
+    if (dialog.open || q(".search-button").disabled) return;
     q("#drawer").close();
     input.value = "";
     update();
@@ -98,6 +101,7 @@ export function finder(topics, rows, timing) {
     input.focus();
   }
   q(".search-button").onclick = open;
+  q(".search-button").disabled = false;
   input.oninput = update;
   q("#dismiss").onclick = () => dialog.close();
   output.onclick = (e) => {
@@ -135,6 +139,12 @@ export function finder(topics, rows, timing) {
       open();
     }
   });
+  return (articles, rows, levelTiming) => {
+    topics = articles;
+    timing = levelTiming;
+    search = createIndex(topics, rows);
+    if (dialog.open) update();
+  };
 }
 
 export function browser({ root, rows, params, save, topics }) {

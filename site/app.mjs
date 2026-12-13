@@ -3,7 +3,7 @@ import { source, repo, decomp, revision } from "./indexer.mjs";
 import { rules } from "./rules.mjs";
 import { version, q, all, icon, ext, escape } from "./ui.mjs";
 import { labs } from "./labs.mjs";
-import { finder, browser } from "./navigation.mjs";
+import { finder, browser } from "./navigation.mjs?v=1.0.1";
 
 const main = q("main");
 const drawer = q("#drawer");
@@ -107,7 +107,8 @@ function setup(topics, rows, facts) {
     main.focus();
   };
   const computed = rules(facts);
-  finder(topics, rows, computed.timing);
+  indexSearch(topics, rows, computed.timing);
+  q("#menu").disabled = false;
   function route(initial = false) {
     const raw = location.hash.slice(1);
     const [path, query] = raw.split("?");
@@ -240,13 +241,20 @@ function setup(topics, rows, facts) {
   });
   route(true);
 }
+// A phone can open the keyboard only in response to a user gesture. Bind
+// search before fetching the index so the first tap always focuses its input.
+const indexSearch = finder();
 try {
   const [facts, rows] = await Promise.all([data("facts"), data("functions")]);
   setup(articles(facts), rows, facts);
 } catch (err) {
   console.error(err);
+  q(".search-button").disabled = q("#menu").disabled = true;
+  q("#finder").close();
   main.innerHTML =
     '<h1>Reference unavailable</h1><p>The reference files didn’t load. <a href="">Try again</a> or <a href="' +
     decomp +
     '">open the decompilation</a>.</p>';
+} finally {
+  main.removeAttribute("aria-busy");
 }
